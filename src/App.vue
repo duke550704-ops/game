@@ -1,6 +1,16 @@
 <script setup>
 import { ref, reactive, onMounted, watch } from 'vue'
 
+// 画像を明示的にインポート
+import jewel0 from './assets/jewels/0.png'
+import jewel1 from './assets/jewels/1.png'
+import jewel2 from './assets/jewels/2.png'
+import jewel3 from './assets/jewels/3.png'
+import jewel4 from './assets/jewels/4.png'
+import jewel5 from './assets/jewels/5.png'
+
+const jewels = [jewel0, jewel1, jewel2, jewel3, jewel4, jewel5]
+
 // 定数
 const COLS = 6
 const ROWS = 13
@@ -30,12 +40,6 @@ const chainCount = ref(0)
 const gameOver = ref(false)
 const chainAnim = ref(false)
 
-// BGM
-const bgm = ref(null)
-const bgmOn = ref(true)
-const bgmVolume = ref(0.5)
-const bgmReady = ref(false)
-
 // タイマー
 let lastFall = 0
 let animating = false
@@ -54,7 +58,6 @@ function spawn() {
   // should not immediately trigger game over; only row 0 matters.
   if (grid[0][active.col] !== -1) {
     gameOver.value = true
-    stopBgm()
     return
   }
 }
@@ -137,7 +140,6 @@ function moveRight() { tryMove(1, 0) }
 // キー操作
 function handleKey(e) {
   if (gameOver.value) return
-  if (!bgmReady.value) playBgm()
   switch (e.code) {
     case 'KeyA': moveLeft(); break
     case 'KeyD': moveRight(); break
@@ -146,27 +148,6 @@ function handleKey(e) {
     case 'KeyQ': rotate(-1); break
     case 'Space': hardDrop(); break
   }
-}
-
-// BGM再生
-function playBgm() {
-  if (bgm.value && bgmOn.value) {
-    bgm.value.volume = bgmVolume.value
-    bgm.value.loop = true
-    bgm.value.play()
-    bgmReady.value = true
-  }
-}
-function stopBgm() {
-  if (bgm.value) bgm.value.pause()
-}
-function toggleBgm() {
-  bgmOn.value = !bgmOn.value
-  if (bgmOn.value) playBgm(); else stopBgm()
-}
-function setVolume(e) {
-  bgmVolume.value = e.target.value
-  if (bgm.value) bgm.value.volume = bgmVolume.value
 }
 
 // 連鎖・消去・落下
@@ -288,8 +269,6 @@ onMounted(() => {
   requestAnimationFrame(tick)
 })
 
-watch(bgmOn, v => { if (v) playBgm(); else stopBgm() })
-
 </script>
 
 <template>
@@ -303,15 +282,10 @@ watch(bgmOn, v => { if (v) playBgm(); else stopBgm() })
         <div>NEXT</div>
         <div class="next-jewel">
           <div v-for="(c, i) in next.colors" :key="i">
-            <img v-if="c >= 0" :src="`/src/assets/jewels/${c}.png`" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
+            <img v-if="c >= 0" :src="jewels[c]" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
             <div v-else :style="{ width: JEWEL_SIZE + 'px', height: JEWEL_SIZE + 'px', background: '#555', borderRadius: '6px' }"></div>
           </div>
         </div>
-      </div>
-      <div class="bgm-panel">
-        <button @click="toggleBgm">BGM {{ bgmOn ? 'ON' : 'OFF' }}</button>
-        <input type="range" min="0" max="1" step="0.01" :value="bgmVolume" @input="setVolume" />
-        <audio ref="bgm" src="/src/assets/bgm.mp3"></audio>
       </div>
       <div class="controls-panel">
         <h3>操作方法</h3>
@@ -335,7 +309,7 @@ watch(bgmOn, v => { if (v) playBgm(); else stopBgm() })
               clear: grid[r-1][c-1] === -2
             }"
           >
-            <img v-if="grid[r-1][c-1] >= 0" :src="`/src/assets/jewels/${grid[r-1][c-1]}.png`" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
+            <img v-if="grid[r-1][c-1] >= 0" :src="jewels[grid[r-1][c-1]]" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
           </div>
         </template>
       </template>
@@ -354,7 +328,7 @@ watch(bgmOn, v => { if (v) playBgm(); else stopBgm() })
             height: JEWEL_SIZE + 'px'
           }"
         >
-          <img :src="`/src/assets/jewels/${active.colors[i-1]}.png`" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
+          <img :src="jewels[active.colors[i-1]]" :width="JEWEL_SIZE" :height="JEWEL_SIZE" alt="jewel" />
         </div>
       </template>
       <!-- ゲームオーバー -->
